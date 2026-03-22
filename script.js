@@ -3,9 +3,54 @@ const supabaseKey = "sb_publishable_XX7sythirSsdof94TstFaQ_YWzxK_T9";
 
 const supabaseClient = window.supabase.createClient(supabaseUrl, supabaseKey);
 
+/** Edit these values to match your fleet / support contact information. */
+const CONTACT_DETAILS = {
+    email: "evelinshajufleetpro@gmail.com",
+    phoneDisplay: "9061573576",
+    phoneTel: "+919061573576",
+    addressHtml: "1200 Fleet Plaza, Suite 400<br>Chicago, IL 60601",
+    hours: "Mon–Fri 8:00 AM – 6:00 PM (CT)",
+};
+
+function applyContactDetails() {
+    const { email, phoneDisplay, phoneTel, addressHtml, hours } = CONTACT_DETAILS;
+
+    const emailLink = document.getElementById("contactDisplayEmail");
+    const phoneLink = document.getElementById("contactDisplayPhone");
+    const addrEl = document.getElementById("contactDisplayAddress");
+    const hoursEl = document.getElementById("contactDisplayHours");
+    const loginEmail = document.getElementById("loginContactEmail");
+    const loginPhone = document.getElementById("loginContactPhone");
+
+    if (emailLink) {
+        emailLink.href = `mailto:${email}`;
+        emailLink.textContent = email;
+    }
+    if (phoneLink) {
+        phoneLink.href = `tel:${phoneTel}`;
+        phoneLink.textContent = phoneDisplay;
+    }
+    if (addrEl) addrEl.innerHTML = addressHtml;
+    if (hoursEl) hoursEl.textContent = hours;
+    if (loginEmail) {
+        loginEmail.href = `mailto:${email}`;
+        loginEmail.textContent = email;
+    }
+    if (loginPhone) {
+        loginPhone.href = `tel:${phoneTel}`;
+        loginPhone.textContent = phoneDisplay;
+    }
+}
+
 // Check if user is already logged in
 window.addEventListener('load', async () => {
+    applyContactDetails();
     initParticles();
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (session?.user) {
+        showApp(session.user);
+        return;
+    }
     const { data: { user } } = await supabaseClient.auth.getUser();
     if (user) {
         showApp(user);
@@ -17,12 +62,12 @@ function initParticles() {
     const canvas = document.getElementById('particleCanvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    
+
     let width = canvas.width = window.innerWidth;
     let height = canvas.height = window.innerHeight;
-    
+
     const particles = [];
-    
+
     window.addEventListener('resize', () => {
         width = canvas.width = window.innerWidth;
         height = canvas.height = window.innerHeight;
@@ -75,7 +120,7 @@ function showToast(message, type = 'info') {
 
     const toast = document.createElement('div');
     toast.className = `toast toast-${type}`;
-    
+
     let icon = 'fa-info-circle';
     if (type === 'success') icon = 'fa-check-circle';
     if (type === 'error') icon = 'fa-exclamation-circle';
@@ -178,20 +223,34 @@ async function handleRegister() {
 
 // GOOGLE LOGIN
 async function handleGoogleLogin() {
+    const googleBtn = document.getElementById("googleLoginBtn");
+    const originalHtml = googleBtn ? googleBtn.innerHTML : "";
+    if (googleBtn) {
+        googleBtn.disabled = true;
+        googleBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Connecting...';
+    }
     try {
         showToast("Redirecting to Google...", "info");
-        const { data, error } = await supabaseClient.auth.signInWithOAuth({
-            provider: 'google',
+        const { error } = await supabaseClient.auth.signInWithOAuth({
+            provider: "google",
             options: {
-                redirectTo: window.location.origin + window.location.pathname
-            }
+                redirectTo: `${window.location.origin}${window.location.pathname}`,
+            },
         });
 
         if (error) {
             showToast(error.message, "error");
+            if (googleBtn) {
+                googleBtn.disabled = false;
+                googleBtn.innerHTML = originalHtml;
+            }
         }
     } catch (err) {
         showToast(err.message, "error");
+        if (googleBtn) {
+            googleBtn.disabled = false;
+            googleBtn.innerHTML = originalHtml;
+        }
     }
 }
 
@@ -220,17 +279,57 @@ function showApp(user) {
     document.getElementById("appSection").style.display = "block";
     document.getElementById("userEmail").textContent = user.email;
     document.getElementById("authMessage").innerHTML = "";
+    const contactEmailInput = document.getElementById("contactEmail");
+    if (contactEmailInput && user.email) {
+        contactEmailInput.value = user.email;
+    }
 }
 
 function showTab(tabId) {
     let contents = document.querySelectorAll(".tab-content");
     contents.forEach(content => content.classList.remove("active"));
-    
+
     let buttons = document.querySelectorAll(".tab-btn");
     buttons.forEach(btn => btn.classList.remove("active"));
-    
+
     document.getElementById(tabId).classList.add("active");
     document.querySelector(`[data-tab="${tabId}"]`).classList.add("active");
+}
+
+function submitContactMessage() {
+    const name = document.getElementById("contactName")?.value.trim() ?? "";
+    const email = document.getElementById("contactEmail")?.value.trim() ?? "";
+    const subject = document.getElementById("contactSubject")?.value.trim() ?? "";
+    const message = document.getElementById("contactMessage")?.value.trim() ?? "";
+    const btn = document.getElementById("contactSubmitBtn");
+
+    if (!name || !email || !message) {
+        showToast("Please enter your name, email, and a message.", "error");
+        return;
+    }
+
+    const to = CONTACT_DETAILS.email;
+    const bodyLines = [
+        `From: ${name} <${email}>`,
+        "",
+        message,
+    ];
+    const mailto = `mailto:${to}?subject=${encodeURIComponent(subject || "Fleet app message")}&body=${encodeURIComponent(bodyLines.join("\n"))}`;
+
+    const originalHtml = btn ? btn.innerHTML : "";
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Opening email…';
+    }
+
+    window.location.href = mailto;
+    showToast("Opening your email app. If nothing opens, use the address under Contact details.", "info");
+    setTimeout(() => {
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = originalHtml;
+        }
+    }, 600);
 }
 
 // VEHICLE
@@ -304,14 +403,21 @@ async function addTrip() {
         return;
     }
 
+    const distanceNum = parseFloat(distance);
+    const fuelNum = parseFloat(fuel);
+    if (Number.isNaN(distanceNum) || Number.isNaN(fuelNum)) {
+        showToast("Distance and fuel must be valid numbers.", "error");
+        return;
+    }
+
     try {
         const { data, error } = await supabaseClient.from('trips')
-            .insert([{ 
-                vehicle_id: vehicle, 
-                driver_name: driver, 
+            .insert([{
+                vehicle_id: vehicle,
+                driver_name: driver,
                 route: from + " to " + to,
-                distance_travelled: parseFloat(distance),
-                fuel_consumption: parseFloat(fuel)
+                distance_travelled: distanceNum,
+                fuel_consumption: fuelNum
             }]);
 
         if (error) {

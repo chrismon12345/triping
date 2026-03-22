@@ -3,165 +3,75 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FleetPro — Vehicle Management</title>
-    <meta name="description" content="Premium fleet management dashboard for vehicles, drivers, and trips.">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <title>Vehicle Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<!-- PARTICLE BACKGROUND -->
-<canvas id="particleCanvas" class="particle-canvas"></canvas>
-
-<!-- ANIMATED GRADIENT ORBS -->
-<div class="bg-animation">
-    <div class="bg-orb bg-orb-1"></div>
-    <div class="bg-orb bg-orb-2"></div>
-    <div class="bg-orb bg-orb-3"></div>
-    <div class="bg-orb bg-orb-4"></div>
-    <div class="bg-orb bg-orb-5"></div>
-</div>
-
-<!-- NOISE TEXTURE OVERLAY -->
-<div class="noise-overlay"></div>
-
 <!-- LOGIN SECTION -->
 <div id="loginSection" class="login-section">
-    <div class="login-container animate-in">
-        <div class="login-glow"></div>
-        <div class="login-logo">
-            <div class="logo-icon">
-                <i class="fas fa-car-side"></i>
-                <div class="logo-ring"></div>
-            </div>
-            <h2>FleetPro</h2>
-            <p class="login-subtitle">Smart Vehicle Management</p>
-        </div>
-        <p class="auth-note">New user? Click <strong>Register</strong> to create an account, or <strong>Login</strong> if you already have one.</p>
+    <div class="login-container">
+        <h2><i class="fas fa-sign-in-alt"></i> Login / Register</h2>
         <div class="login-form">
-            <div class="input-group floating-label">
-                <i class="fas fa-envelope input-icon"></i>
-                <input type="email" id="loginEmail" placeholder="Email Address" class="form-input">
-            </div>
-            <div class="input-group floating-label">
-                <i class="fas fa-lock input-icon"></i>
-                <input type="password" id="loginPassword" placeholder="Password (min 6 characters)" class="form-input">
-            </div>
-            <div class="btn-row">
-                <button onclick="handleLogin()" id="loginBtn" class="btn btn-primary btn-glow">
-                    <i class="fas fa-sign-in-alt"></i> Login
-                </button>
-                <button onclick="handleRegister()" id="registerBtn" class="btn btn-secondary btn-outline">
-                    <i class="fas fa-user-plus"></i> Register
-                </button>
-            </div>
+            <input type="email" id="loginEmail" placeholder="Email Address" class="form-input">
+            <input type="password" id="loginPassword" placeholder="Password (min 6 characters)" class="form-input">
+            <button type="button" id="loginBtn" onclick="handleLogin()" class="btn btn-primary"><i class="fas fa-sign-in-alt"></i> Login</button>
+            <button type="button" id="registerBtn" onclick="handleRegister()" class="btn btn-secondary"><i class="fas fa-user-plus"></i> Register</button>
+            <div class="login-divider"><span>or</span></div>
+            <button type="button" id="googleLoginBtn" onclick="handleGoogleLogin()" class="btn btn-google" aria-label="Continue with Google">
+                <i class="fab fa-google"></i> Continue with Google
+            </button>
         </div>
-        <div class="divider">
-            <span>or continue with</span>
-        </div>
-        <button onclick="handleGoogleLogin()" id="googleBtn" class="btn btn-google">
-            <svg class="google-icon" viewBox="0 0 24 24" width="20" height="20">
-                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z"/>
-                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
-                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-            </svg>
-            Sign in with Google
-        </button>
         <div id="authMessage" class="auth-message"></div>
+        <div class="login-contact-hint">
+            <p class="login-contact-title"><i class="fas fa-address-card"></i> Contact</p>
+            <a id="loginContactEmail" class="login-contact-link" href="#">email</a>
+            <span class="login-contact-sep">·</span>
+            <a id="loginContactPhone" class="login-contact-link" href="#">phone</a>
+        </div>
     </div>
 </div>
 
-<!-- APP SECTION -->
-<div id="appSection" class="app-section" style="display:none;">
+<!-- APP SECTION (Hidden until logged in) -->
+<div id="appSection" style="display:none;">
 
 <header class="header">
     <div class="header-content">
         <div class="header-top">
-            <div class="header-brand">
-                <div class="brand-icon"><i class="fas fa-car-side"></i></div>
-                <div>
-                    <h1>FleetPro</h1>
-                    <p class="subtitle">Smart Vehicle Management</p>
-                </div>
-            </div>
-            <div class="header-actions">
-                <div class="user-profile">
-                    <div class="user-avatar" id="userAvatar">
-                        <i class="fas fa-user"></i>
-                    </div>
-                    <p id="userEmail" class="user-email"></p>
-                </div>
-                <button onclick="handleLogout()" class="btn btn-logout">
-                    <i class="fas fa-sign-out-alt"></i> Logout
-                </button>
-            </div>
+            <h1><i class="fas fa-car"></i> Vehicle Management System</h1>
+            <button onclick="handleLogout()" class="btn btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</button>
         </div>
+        <p class="subtitle">Manage your fleet with ease</p>
+        <p id="userEmail" class="user-email"></p>
     </div>
 </header>
 
-<!-- WELCOME BANNER -->
-<div class="welcome-banner animate-stagger">
-    <div class="welcome-content">
-        <div class="welcome-text">
-            <h2>Welcome back! 👋</h2>
-            <p>Manage your vehicles, drivers, and trips from one place.</p>
-        </div>
-        <div class="welcome-illustration">
-            <i class="fas fa-truck-moving"></i>
-        </div>
-    </div>
-</div>
-
-<div class="tabs-container animate-stagger">
+<div class="tabs-container">
     <div class="tabs">
-        <button class="tab-btn active" onclick="showTab('vehicle')" data-tab="vehicle">
-            <i class="fas fa-truck"></i> <span>Vehicles</span>
-        </button>
-        <button class="tab-btn" onclick="showTab('driver')" data-tab="driver">
-            <i class="fas fa-user-tie"></i> <span>Drivers</span>
-        </button>
-        <button class="tab-btn" onclick="showTab('trip')" data-tab="trip">
-            <i class="fas fa-map-location-dot"></i> <span>Trips</span>
-        </button>
-        <button class="tab-btn" onclick="showTab('contact')" data-tab="contact">
-            <i class="fas fa-address-card"></i> <span>Contact Us</span>
-        </button>
+        <button class="tab-btn active" onclick="showTab('vehicle')" data-tab="vehicle"><i class="fas fa-truck"></i> Vehicle Input</button>
+        <button class="tab-btn" onclick="showTab('driver')" data-tab="driver"><i class="fas fa-user-tie"></i> Driver Input</button>
+        <button class="tab-btn" onclick="showTab('trip')" data-tab="trip"><i class="fas fa-map-location-dot"></i> Trip Records</button>
+        <button class="tab-btn" onclick="showTab('contact')" data-tab="contact"><i class="fas fa-address-book"></i> Contact</button>
     </div>
 </div>
 
 <!-- VEHICLE -->
 <div id="vehicle" class="tab-content active">
-    <div class="form-container animate-stagger">
-        <div class="form-header">
-            <div class="form-header-icon" style="background: linear-gradient(135deg, #6366f1, #8b5cf6);">
-                <i class="fas fa-truck"></i>
-            </div>
-            <div>
-                <h2>Add Vehicle</h2>
-                <p class="form-desc">Register a new vehicle to your fleet</p>
-            </div>
-        </div>
+    <div class="form-container">
+        <h2><i class="fas fa-truck"></i> Vehicle Input</h2>
         <div class="form-group">
-            <div class="input-group">
-                <i class="fas fa-car input-icon"></i>
-                <input type="text" id="vname" placeholder="Vehicle Name" class="form-input">
-            </div>
-            <div class="input-group">
-                <i class="fas fa-list input-icon"></i>
-                <select id="vtype" class="form-input">
-                    <option value="">Select Vehicle Type</option>
-                    <option value="car">🚗 Car</option>
-                    <option value="bus">🚌 Bus</option>
-                    <option value="bike">🏍️ Bike</option>
-                    <option value="van">🚐 Van</option>
-                    <option value="auto">🛺 Auto</option>
-                </select>
-            </div>
-            <button onclick="addVehicle()" class="btn btn-primary btn-glow">
-                <i class="fas fa-plus-circle"></i> Save Vehicle
-            </button>
+            <input type="text" id="vname" placeholder="Vehicle Name" class="form-input">
+            <select id="vtype" class="form-input">
+                <option value="">Select Vehicle Type</option>
+                <option value="car">Car</option>
+                <option value="bus">Bus</option>
+                <option value="bike">Bike</option>
+                <option value="van">Van</option>
+                <option value="auto">Auto</option>
+            </select>
+            <button onclick="addVehicle()" class="btn btn-primary"><i class="fas fa-save"></i> Save Vehicle</button>
         </div>
         <div id="vehicleList" class="list-container"></div>
     </div>
@@ -169,28 +79,12 @@
 
 <!-- DRIVER -->
 <div id="driver" class="tab-content">
-    <div class="form-container animate-stagger">
-        <div class="form-header">
-            <div class="form-header-icon" style="background: linear-gradient(135deg, #ec4899, #f43f5e);">
-                <i class="fas fa-user-tie"></i>
-            </div>
-            <div>
-                <h2>Add Driver</h2>
-                <p class="form-desc">Register a new driver</p>
-            </div>
-        </div>
+    <div class="form-container">
+        <h2><i class="fas fa-user-tie"></i> Driver Input</h2>
         <div class="form-group">
-            <div class="input-group">
-                <i class="fas fa-user input-icon"></i>
-                <input type="text" id="dname" placeholder="Driver Name" class="form-input">
-            </div>
-            <div class="input-group">
-                <i class="fas fa-id-card input-icon"></i>
-                <input type="text" id="dlicense" placeholder="License Number" class="form-input">
-            </div>
-            <button onclick="addDriver()" class="btn btn-primary btn-glow">
-                <i class="fas fa-plus-circle"></i> Save Driver
-            </button>
+            <input type="text" id="dname" placeholder="Driver Name" class="form-input">
+            <input type="text" id="dlicense" placeholder="License Number" class="form-input">
+            <button onclick="addDriver()" class="btn btn-primary"><i class="fas fa-save"></i> Save Driver</button>
         </div>
         <div id="driverList" class="list-container"></div>
     </div>
@@ -198,44 +92,38 @@
 
 <!-- TRIP -->
 <div id="trip" class="tab-content">
-    <div class="form-container animate-stagger">
-        <div class="form-header">
-            <div class="form-header-icon" style="background: linear-gradient(135deg, #14b8a6, #06b6d4);">
-                <i class="fas fa-map-location-dot"></i>
-            </div>
-            <div>
-                <h2>Log Trip</h2>
-                <p class="form-desc">Record a new trip</p>
-            </div>
-        </div>
+    <div class="form-container form-container-trip">
+        <h2><i class="fas fa-map-location-dot"></i> Trip Records</h2>
         <div class="form-group">
-            <div class="input-group">
-                <i class="fas fa-truck input-icon"></i>
-                <input type="text" id="tripVehicle" placeholder="Vehicle ID" class="form-input">
+            <div class="form-field">
+                <label class="form-label" for="tripVehicle">Vehicle ID</label>
+                <input type="text" id="tripVehicle" placeholder="e.g. vehicle UUID or plate ID" class="form-input" autocomplete="off">
             </div>
-            <div class="input-group">
-                <i class="fas fa-user input-icon"></i>
-                <input type="text" id="tripDriver" placeholder="Driver Name" class="form-input">
+            <div class="form-field">
+                <label class="form-label" for="tripDriver">Driver name</label>
+                <input type="text" id="tripDriver" placeholder="Driver name" class="form-input" autocomplete="name">
             </div>
-            <div class="input-group">
-                <i class="fas fa-location-arrow input-icon"></i>
-                <input type="text" id="tripFrom" placeholder="Route: From" class="form-input">
+            <div class="form-row-two">
+                <div class="form-field">
+                    <label class="form-label" for="tripFrom">Route from</label>
+                    <input type="text" id="tripFrom" placeholder="Starting location" class="form-input">
+                </div>
+                <div class="form-field">
+                    <label class="form-label" for="tripTo">Route to</label>
+                    <input type="text" id="tripTo" placeholder="Destination" class="form-input">
+                </div>
             </div>
-            <div class="input-group">
-                <i class="fas fa-location-dot input-icon"></i>
-                <input type="text" id="tripTo" placeholder="Route: To" class="form-input">
+            <div class="form-row-two">
+                <div class="form-field">
+                    <label class="form-label" for="tripDistance">Distance travelled</label>
+                    <input type="number" id="tripDistance" placeholder="e.g. 120.5 (km or miles)" class="form-input" min="0" step="any">
+                </div>
+                <div class="form-field">
+                    <label class="form-label" for="tripFuel">Fuel consumption</label>
+                    <input type="number" id="tripFuel" placeholder="e.g. 8.2 (liters or gallons)" class="form-input" min="0" step="any">
+                </div>
             </div>
-            <div class="input-group">
-                <i class="fas fa-gauge-high input-icon"></i>
-                <input type="number" id="tripDistance" placeholder="Distance Travelled (km)" class="form-input">
-            </div>
-            <div class="input-group">
-                <i class="fas fa-gas-pump input-icon"></i>
-                <input type="number" id="tripFuel" placeholder="Fuel Consumption (Liters)" class="form-input">
-            </div>
-            <button onclick="addTrip()" class="btn btn-primary btn-glow">
-                <i class="fas fa-plus-circle"></i> Save Trip
-            </button>
+            <button type="button" onclick="addTrip()" class="btn btn-primary"><i class="fas fa-save"></i> Save Trip</button>
         </div>
         <div id="tripList" class="list-container"></div>
     </div>
@@ -243,68 +131,59 @@
 
 <!-- CONTACT -->
 <div id="contact" class="tab-content">
-    <div class="form-container animate-stagger">
-        <div class="form-header">
-            <div class="form-header-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
-                <i class="fas fa-address-card"></i>
+    <div class="form-container form-container-wide">
+        <h2><i class="fas fa-address-book"></i> Contact details</h2>
+        <div class="contact-layout">
+            <div class="contact-details-card">
+                <h3 class="contact-card-title">Fleet support</h3>
+                <ul class="contact-detail-list">
+                    <li>
+                        <span class="contact-detail-icon"><i class="fas fa-envelope"></i></span>
+                        <div>
+                            <span class="contact-detail-label">Email</span>
+                            <a id="contactDisplayEmail" href="#" class="contact-detail-value">—</a>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="contact-detail-icon"><i class="fas fa-phone"></i></span>
+                        <div>
+                            <span class="contact-detail-label">Phone</span>
+                            <a id="contactDisplayPhone" href="#" class="contact-detail-value">—</a>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="contact-detail-icon"><i class="fas fa-location-dot"></i></span>
+                        <div>
+                            <span class="contact-detail-label">Address</span>
+                            <span id="contactDisplayAddress" class="contact-detail-value contact-detail-text">—</span>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="contact-detail-icon"><i class="fas fa-clock"></i></span>
+                        <div>
+                            <span class="contact-detail-label">Hours</span>
+                            <span id="contactDisplayHours" class="contact-detail-value contact-detail-text">—</span>
+                        </div>
+                    </li>
+                </ul>
             </div>
-            <div>
-                <h2>Contact Us</h2>
-                <p class="form-desc">Get in touch with support</p>
-            </div>
-        </div>
-        <div class="contact-details" style="display: flex; flex-direction: column; gap: 20px;">
-            <div class="contact-item" style="display: flex; align-items: center; gap: 16px; padding: 20px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); border-radius: 16px;">
-                <div style="width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(37, 99, 235, 0.2)); color: #60a5fa; display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">
-                    <i class="fas fa-building"></i>
-                </div>
-                <div>
-                    <p style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Company</p>
-                    <p style="font-size: 1.2rem; color: var(--text); font-weight: 600;">FleetPro</p>
+            <div class="contact-form-card">
+                <h3 class="contact-card-title">Send a message</h3>
+                <div class="form-group">
+                    <input type="text" id="contactName" class="form-input" placeholder="Your name" autocomplete="name">
+                    <input type="email" id="contactEmail" class="form-input" placeholder="Your email" autocomplete="email">
+                    <input type="text" id="contactSubject" class="form-input" placeholder="Subject">
+                    <textarea id="contactMessage" class="form-input form-textarea" rows="5" placeholder="How can we help?"></textarea>
+                    <button type="button" id="contactSubmitBtn" onclick="submitContactMessage()" class="btn btn-primary"><i class="fas fa-paper-plane"></i> Send message</button>
                 </div>
             </div>
-
-            <div class="contact-item" style="display: flex; align-items: center; gap: 16px; padding: 20px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); border-radius: 16px;">
-                <div style="width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.2)); color: #a5b4fc; display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">
-                    <i class="fas fa-user"></i>
-                </div>
-                <div>
-                    <p style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Support Contact</p>
-                    <p style="font-size: 1.2rem; color: var(--text); font-weight: 600;">Evelin Shaju</p>
-                </div>
-            </div>
-
-            <a href="tel:9061573576" style="text-decoration: none;">
-                <div class="contact-item hover-card" style="display: flex; align-items: center; gap: 16px; padding: 20px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; transition: transform 0.2s ease; cursor: pointer;">
-                    <div style="width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, rgba(20, 184, 166, 0.2), rgba(6, 182, 212, 0.2)); color: #2dd4bf; display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">
-                        <i class="fas fa-phone-alt"></i>
-                    </div>
-                    <div>
-                        <p style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Phone Number</p>
-                        <p style="font-size: 1.2rem; color: var(--text); font-weight: 600;">9061573576</p>
-                    </div>
-                </div>
-            </a>
-
-            <a href="mailto:evelinshajufleetpro@gmail.com" style="text-decoration: none;">
-                <div class="contact-item hover-card" style="display: flex; align-items: center; gap: 16px; padding: 20px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; transition: transform 0.2s ease; cursor: pointer;">
-                    <div style="width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, rgba(236, 72, 153, 0.2), rgba(244, 114, 182, 0.2)); color: #f472b6; display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">
-                        <i class="fas fa-envelope-open"></i>
-                    </div>
-                    <div>
-                        <p style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Email Address</p>
-                        <p style="font-size: 1.2rem; color: var(--text); font-weight: 600;">evelinshajufleetpro@gmail.com</p>
-                    </div>
-                </div>
-            </a>
         </div>
     </div>
 </div>
 
 </div> <!-- End of appSection -->
 
-<!-- TOAST NOTIFICATIONS -->
-<div id="toastContainer" class="toast-container"></div>
+<div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
 <script src="script.js"></script>
