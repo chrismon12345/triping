@@ -3,6 +3,35 @@ const supabaseKey = "sb_publishable_XX7sythirSsdof94TstFaQ_YWzxK_T9";
 
 const supabaseClient = window.supabase.createClient(supabaseUrl, supabaseKey);
 
+/**
+ * Google OAuth redirects back here. It must be an http(s) URL that matches
+ * Supabase → Authentication → URL Configuration (Site URL + Redirect URLs).
+ *
+ * Leave "" to use this tab’s address. If Google sends you to 127.0.0.1 and the
+ * page says "refused to connect", either start a local server on that port or set
+ * this to the server you actually use (no trailing slash), e.g.:
+ *   "http://127.0.0.1:8080"
+ */
+const APP_PUBLIC_URL = "https://cute-sprinkles-e25b3a.netlify.app";
+
+function getOAuthRedirectUrl() {
+    const base = (APP_PUBLIC_URL || "").trim().replace(/\/+$/, "");
+    let url;
+    if (base.startsWith("http://") || base.startsWith("https://")) {
+        const path = window.location.pathname || "/";
+        url = base + path;
+    } else if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+        url = `${window.location.origin}${window.location.pathname}`;
+    } else {
+        return "";
+    }
+    try {
+        return new URL(url).href;
+    } catch {
+        return "";
+    }
+}
+
 /** Edit these values to match your fleet / support contact information. */
 const CONTACT_DETAILS = {
     email: "evelinshajufleetpro@gmail.com",
@@ -225,32 +254,44 @@ async function handleRegister() {
 async function handleGoogleLogin() {
     const googleBtn = document.getElementById("googleLoginBtn");
     const originalHtml = googleBtn ? googleBtn.innerHTML : "";
+    const resetGoogleBtn = () => {
+        if (googleBtn) {
+            googleBtn.disabled = false;
+            googleBtn.innerHTML = originalHtml;
+        }
+    };
+
     if (googleBtn) {
         googleBtn.disabled = true;
         googleBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Connecting...';
     }
+
+    const redirectTo = getOAuthRedirectUrl();
+    if (!redirectTo) {
+        showToast(
+            "Google sign-in needs the app opened from a web address (http://), not as a file. Run start-server.bat or: python -m http.server 8080 — then open http://127.0.0.1:8080/ and use the same URL in Supabase → Authentication → URL Configuration.",
+            "error"
+        );
+        resetGoogleBtn();
+        return;
+    }
+
     try {
         showToast("Redirecting to Google...", "info");
         const { error } = await supabaseClient.auth.signInWithOAuth({
             provider: "google",
             options: {
-                redirectTo: `${window.location.origin}${window.location.pathname}`,
+                redirectTo,
             },
         });
 
         if (error) {
             showToast(error.message, "error");
-            if (googleBtn) {
-                googleBtn.disabled = false;
-                googleBtn.innerHTML = originalHtml;
-            }
+            resetGoogleBtn();
         }
     } catch (err) {
         showToast(err.message, "error");
-        if (googleBtn) {
-            googleBtn.disabled = false;
-            googleBtn.innerHTML = originalHtml;
-        }
+        resetGoogleBtn();
     }
 }
 
