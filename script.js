@@ -281,7 +281,7 @@ async function handleGoogleLogin() {
         const { error } = await supabaseClient.auth.signInWithOAuth({
             provider: "google",
             options: {
-                redirectTo,
+                redirectTo: 'https://fleetpro-eosin.vercel.app'
             },
         });
 
